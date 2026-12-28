@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a22">
+  <title>RunTracker — dziennik biegowy</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="" aria-label="RunTracker — strona główna"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>run<span class="brand-light">tracker</span><b>.</b></span></a>
+      <nav aria-label="Menu główne"><a href="#overview">Przegląd</a><a href="#history">Historia</a><a href="#new-run">Dodaj trening</a></nav>
+      <div class="connection" id="connection"><i></i><span id="connection-label">Łączenie z API…</span></div>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" id="overview">
+      <div class="hero-content">
+        <p class="overline" id="today-label">DZIENNIK BIEGOWY</p>
+        <h1>Każdy kilometr<br>ma znaczenie<span>.</span></h1>
+        <p>Zapisuj treningi, śledź tempo i obserwuj swój progres.</p>
+        <button class="button hero-button" id="jump-to-form" type="button">+ Zapisz trening</button>
+      </div>
+      <div class="hero-distance">
+        <span class="hero-caption">TWÓJ ŁĄCZNY DYSTANS</span>
+        <div><strong id="hero-distance">—</strong><span> km</span></div>
+        <p id="hero-subtitle">Wczytywanie danych…</p>
+      </div>
+      <div class="track-art" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+    </section>
+    <section class="stats" aria-label="Podsumowanie wszystkich treningów">
+      <article class="stat"><div class="stat-top"><span>Dystans</span><span class="stat-icon">↗</span></div><div><strong id="stat-distance">—</strong><span class="unit"> km</span></div><small>Łącznie</small></article>
+      <article class="stat"><div class="stat-top"><span>Aktywności</span><span class="stat-icon">▤</span></div><div><strong id="stat-count">—</strong></div><small>Zapisane biegi</small></article>
+      <article class="stat"><div class="stat-top"><span>Średnie tempo</span><span class="stat-icon">◷</span></div><div><strong id="stat-pace">—</strong><span class="unit"> /km</span></div><small>Łączny czas / dystans</small></article>
+      <article class="stat"><div class="stat-top"><span>Czas biegania</span><span class="stat-icon">◴</span></div><div><strong id="stat-time">—</strong></div><small>Łączny czas treningów</small></article>
+    </section>
+
+    <div id="alert" class="alert" role="status" aria-live="polite" hidden></div>
+
+    <div class="workspace">
+      <div class="main-column">
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <div class="panel-header">
+            <div><h2 id="chart-title">Dystans w ostatnich 7 dniach</h2><p id="chart-range">—</p></div>
+            <div class="chart-total"><strong id="week-total">—</strong><span> km</span></div>
+          </div>
+          <div id="week-chart" class="chart" role="list" aria-label="Kilometry przebiegnięte w poszczególnych dniach"></div>
+        </section>
+
+        <section class="panel history-panel" id="history" aria-labelledby="history-title">
+          <div class="panel-header"><div><h2 id="history-title">Historia treningów</h2><p id="history-count">Pobieranie aktywności…</p></div><button class="text-button" id="refresh-button" type="button">↻ Odśwież</button></div>
+          <div class="toolbar">
+            <label class="filter-label" for="type-filter">Typ biegu</label>
+            <select id="type-filter" aria-label="Filtruj według typu treningu">
+              <option value="ALL">Wszystkie typy</option><option value="EASY">Spokojny</option><option value="LONG">Długie wybieganie</option><option value="INTERVAL">Interwały</option><option value="TEMPO">Tempo</option><option value="RACE">Zawody</option><option value="OTHER">Inny</option>
+            </select>
+            <label class="search"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Szukaj w notatkach…" aria-label="Szukaj po notatkach"></label>
+          </div>
+          <div id="run-list" class="run-list" aria-live="polite"></div>
+          <div id="empty-state" class="empty" hidden><span class="empty-symbol" aria-hidden="true">↗</span><h3 id="empty-title">Nie masz jeszcze treningów</h3><p id="empty-text">Dodaj pierwszy bieg, aby rozpocząć historię.</p></div>
+        </section>
+      </div>
+
+      <aside class="right-column" id="new-run">
+        <section class="panel form-panel" aria-labelledby="form-title">
+          <div class="form-heading"><span class="plus">+</span><div><h2 id="form-title">Nowy trening</h2><p>Zapisz swoją aktywność</p></div></div>
+          <form id="run-form">
+            <label for="trainingDate">Data treningu</label>
+            <input id="trainingDate" name="trainingDate" type="date" required>
+            <label for="distanceKm">Dystans (km)</label>
+            <input id="distanceKm" name="distanceKm" type="number" step="0.01" min="0.01" max="1000" inputmode="decimal" placeholder="np. 10,00" required>
+            <fieldset>
+              <legend>Czas treningu</legend>
+              <div class="duration-inputs">
+                <label for="hours"><span>Godz.</span><input type="number" id="hours" min="0" max="168" step="1" value="0" required></label>
+                <label for="minutes"><span>Min.</span><input type="number" id="minutes" min="0" max="59" step="1" value="0" required></label>
+                <label for="seconds"><span>Sek.</span><input type="number" id="seconds" min="0" max="59" step="1" value="0" required></label>
+              </div>
+            </fieldset>
+            <div class="pace-preview"><span>Wyliczone tempo</span><strong id="preview-pace">— /km</strong></div>
+            <label for="type">Rodzaj treningu</label>
+            <select id="type" name="type" required>
+              <option value="EASY">Spokojny</option><option value="LONG">Długie wybieganie</option><option value="INTERVAL">Interwały</option><option value="TEMPO">Tempo</option><option value="RACE">Zawody</option><option value="OTHER">Inny</option>
+            </select>
+            <label for="notes">Notatki <span class="optional">(opcjonalnie)</span></label>
+            <textarea id="notes" name="notes" maxlength="300" rows="3" placeholder="Trasa, warunki lub samopoczucie…"></textarea>
+            <button type="submit" class="button submit-button" id="submit-button">+ Dodaj trening</button>
+          </form>
+        </section>
+        <section class="panel best-panel">
+          <div class="best-icon" aria-hidden="true">★</div>
+          <div><span>Najdłuższy bieg</span><strong><span id="longest-run">—</span> <small>km</small></strong></div>
+        </section>
+      </aside>
+    </div>
+    <footer><span>runtracker.</span><span>Projekt akademicki · REST API + Frontend</span></footer>
+  </main>
+</body>
+</html>
